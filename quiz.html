@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz — CINEquiz</title>
+    <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ---------- SETUP SCREEN ---------- */
+    .setup-screen {
+      max-width: 640px;
+      margin: 60px auto;
+      animation: fadeUp 0.4s ease;
+    }
+
+    .setup-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 40px;
+    }
+
+    .setup-title {
+      font-size: 2rem;
+      margin-bottom: 6px;
+    }
+
+    .setup-sub { color: var(--text-dim); margin-bottom: 32px; font-size: 0.9rem; }
+
+    .option-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .option-btn {
+      padding: 10px 18px;
+      border-radius: 0;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-dim);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: var(--trans);
+    }
+
+    .option-btn:hover { border-color: var(--text-muted); color: var(--text); }
+    .option-btn.selected {
+      border-color: var(--text);
+      color: var(--text);
+    }
+
+    /* ---------- QUIZ SCREEN ---------- */
+    .quiz-screen { display: none; max-width: 720px; margin: 40px auto; }
+
+    .quiz-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .quiz-meta { display: flex; gap: 16px; align-items: center; }
+
+    .q-counter {
+      font-family: 'Sora', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .q-category { font-size: 0.85rem; color: var(--text-dim); font-style: italic; font-family: 'Sora', sans-serif; }
+
+    .score-live {
+      font-family: 'Sora', sans-serif;
+      font-size: 1.2rem;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .streak-display {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* Timer */
+    .timer-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .timer-num {
+      font-family: 'Sora', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      min-width: 36px;
+      color: var(--text);
+      transition: color 0.3s;
+    }
+
+    .timer-num.warning { color: var(--red-light); }
+    .timer-bar { flex: 1; }
+
+   
+    .question-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      margin-bottom: 20px;
+      animation: fadeUp 0.35s ease;
+    }
+
+    .q-diff {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .question-text {
+      font-family: 'Sora', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .option {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      background: var(--bg3);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: var(--trans);
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .option:hover:not(:disabled) {
+      border-color: var(--gold-dim);
+      background: rgba(212,160,23,0.06);
+    }
+
+    .option .opt-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      transition: var(--trans);
+    }
+
+    .option.correct {
+      border-color: var(--green);
+      background: rgba(39,174,96,0.1);
+    }
+    .option.correct .opt-letter { background: var(--green); color: #fff; }
+
+    .option.wrong {
+      border-color: var(--red);
+      background: rgba(192,57,43,0.1);
+      opacity: 0.7;
+    }
+    .option.wrong .opt-letter { background: var(--red); color: #fff; }
+
+    .option:disabled { cursor: default; }
+
+    /* Feedback panel */
+    .feedback-panel {
+      background: var(--bg2);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      display: none;
+      animation: fadeUp 0.3s ease;
+      border-left: 4px solid var(--gold);
+      margin-bottom: 12px;
+    }
+    .feedback-panel.show { display: block; }
+    .feedback-panel.correct-fb { border-left-color: var(--green); }
+    .feedback-panel.wrong-fb   { border-left-color: var(--red); }
+
+    .feedback-headline {
+      font-family: 'Sora', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .feedback-trivia { font-size: 0.85rem; color: var(--text-dim); line-height: 1.6; }
+    .pts-earned      { color: var(--gold); font-weight: 700; }
+
+    .next-btn-wrap { text-align: right; margin-top: 12px; }
+
+
+    .results-screen {
+      display: none;
+      max-width: 700px;
+      margin: 40px auto;
+      animation: fadeUp 0.5s ease;
+    }
+
+    .grade-display {
+      text-align: center;
+      padding: 40px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 24px;
+    }
+
+    .grade-letter {
+      font-family: 'Sora', sans-serif;
+      font-size: 6rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .grade-label {
+      font-size: 1rem;
+      color: var(--text-dim);
+      margin-top: 4px;
+      font-style: italic;
+    }
+
+    .grade-score {
+      font-family: 'Sora', sans-serif;
+      font-size: 3rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin: 16px 0 4px;
+    }
+
+    .results-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .r-stat {
+      background: var(--bg3);
+      border-radius: var(--radius);
+      padding: 14px;
+      text-align: center;
+    }
+
+    .r-stat .v { font-family: 'Sora', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--gold); }
+    .r-stat .l { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+
+    /* Answer review */
+    .review-list { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+
+    .review-item {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+    }
+
+    .review-item.review-correct { border-left: 4px solid var(--green); }
+    .review-item.review-wrong   { border-left: 4px solid var(--red); }
+
+    .review-q    { font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
+    .review-ans  { font-size: 0.8rem; color: var(--text-dim); }
+
+
+    .achievement-popup {
+      position: fixed;
+      top: 80px;
+      right: 24px;
+      z-index: 500;
+      background: var(--surface);
+      border: 1px solid var(--gold-dim);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      max-width: 280px;
+      box-shadow: var(--shadow-gold);
+      animation: slideIn 0.4s ease;
+    }
+
+    .ach-icon  { font-size: 2rem; margin-bottom: 8px; }
+    .ach-title { font-family: 'Sora', sans-serif; font-size: 1rem; color: var(--gold); }
+    .ach-desc  { font-size: 0.8rem; color: var(--text-dim); margin-top: 3px; }
+
+    @media (max-width: 600px) {
+      .options-grid { grid-template-columns: 1fr; }
+      .results-stats-grid { grid-template-columns: repeat(2,1fr); }
+    }
+  </style>
+</head>
+<body>
+  
+    <nav>
+      <div class="nav-inner">
+        <a href="./index.html" class="nav-brand">
+          <span class="nav-brand-mark">CQ</span>
+          <span class="nav-brand-label"><span class="nav-brand-name">CINE</span><span class="nav-brand-accent">quiz</span></span>
+        </a>
+        <div class="nav-menu">
+          <a href="./index.html">Home</a>
+          <a href="./categories.html">Categories</a>
+          <a href="./quiz.html" class="active">Quiz</a>
+          <a href="./trivia.html">Trivia</a>
+          <a href="./leaderboard.html">Leaderboard</a>
+          <a href="./about.html">About</a>
+          <a href="./profile.html">Profile</a>
+        </div>
+      </div>
+    </nav>
+
+  <main class="container" style="padding-bottom:72px">
+
+    <!-- SETUP SCREEN -->
+    <div class="setup-screen" id="setupScreen">
+      <div class="setup-card">
+        <h1 class="setup-title">🎬 Start Quiz</h1>
+        <p class="setup-sub">Choose your category, difficulty, and time limit.</p>
+
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <div class="option-group" id="catOptions"></div>
+        </div>
+
+        <div class="form-group mt-24">
+          <label class="form-label">Difficulty</label>
+          <div class="option-group">
+            <button class="option-btn selected" data-diff="all">All</button>
+            <button class="option-btn" data-diff="1">★☆☆ Easy</button>
+            <button class="option-btn" data-diff="2">★★☆ Medium</button>
+            <button class="option-btn" data-diff="3">★★★ Hard</button>
+          </div>
+        </div>
+
+        <div class="form-group mt-24">
+          <label class="form-label">Time per question</label>
+          <div class="option-group">
+            <button class="option-btn" data-time="10">10 sec</button>
+            <button class="option-btn selected" data-time="20">20 sec</button>
+            <button class="option-btn" data-time="30">30 sec</button>
+            <button class="option-btn" data-time="0">No limit</button>
+          </div>
+        </div>
+
+        <div class="mt-32">
+          <button class="btn btn-primary btn-lg w-full" id="startBtn">🎲 Start Quiz</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div class="quiz-screen" id="quizScreen">
+      <div class="quiz-header">
+        <div class="quiz-meta">
+          <div>
+            <div class="q-counter" id="qCounter">Q 1 / 10</div>
+            <div class="q-category" id="qCategory"></div>
+          </div>
+          <div class="streak-display" id="streakDisplay"></div>
+        </div>
+        <div class="score-live" id="scoreLive">🏆 0</div>
+      </div>
+
+      <div class="progress-bar mb-8">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+
+      <div class="timer-wrap" id="timerWrap">
+        <div class="timer-num" id="timerNum">20</div>
+        <div class="timer-bar progress-bar" style="flex:1">
+          <div class="progress-fill" id="timerFill" style="width:100%;background:linear-gradient(90deg,#d4a017,#f0c040)"></div>
+        </div>
+      </div>
+
+      <div class="question-card" id="questionCard">
+        <div class="q-diff" id="qDiff"></div>
+        <div class="question-text" id="questionText"></div>
+        <div class="options-grid" id="optionsGrid"></div>
+      </div>
+
+      <div class="feedback-panel" id="feedbackPanel">
+        <div class="feedback-headline" id="feedbackHeadline"></div>
+        <div class="feedback-trivia" id="feedbackTrivia"></div>
+        <div class="next-btn-wrap">
+          <button class="btn btn-primary" id="nextBtn">Next →</button>
+        </div>
+      </div>
+    </div>
+
+  
+    <div class="results-screen" id="resultsScreen">
+      <div class="grade-display" id="gradeDisplay"></div>
+
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:32px">
+        <button class="btn btn-primary btn-lg" id="playAgainBtn">🎲 Play Again</button>
+        <a href="categories.html" class="btn btn-outline btn-lg">Choose Category</a>
+        <a href="profile.html" class="btn btn-ghost btn-lg">View Profile</a>
+      </div>
+
+      <div class="section-header">
+        <h3>Answer Review</h3>
+        <span class="text-dim text-sm" id="reviewSummary"></span>
+      </div>
+      <div class="review-list" id="reviewList"></div>
+    </div>
+
+  </main>
+
+  <footer>
+    <div class="site-footer">
+      <div class="site-footer-links">
+        <a href="./index.html">Home</a>
+        <a href="./categories.html">Categories</a>
+        <a href="./quiz.html">Quiz</a>
+        <a href="./trivia.html">Trivia</a>
+        <a href="./leaderboard.html">Leaderboard</a>
+        <a href="./about.html">About</a>
+        <a href="./profile.html">Profile</a>
+      </div>
+      <p class="site-footer-text">CINEquiz • Built for movie lovers</p>
+    </div>
+  </footer>
+
+  <script src="js/questions.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/quiz.js"></script>
+</body>
+</html>

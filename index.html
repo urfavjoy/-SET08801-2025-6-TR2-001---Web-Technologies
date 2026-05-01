@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CINEquiz — The Ultimate Movie Quiz</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+     
+      .hero {
+        min-height: calc(100vh - 64px);
+        display: flex;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero-bg {
+        position: absolute;
+        inset: 0;
+        background: var(--bg);
+        border-bottom: 1px solid var(--border);
+        pointer-events: none;
+      }
+
+  
+      .film-strip {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 120px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        opacity: 0.06;
+        pointer-events: none;
+      }
+
+      .film-hole {
+        width: 28px;
+        height: 20px;
+        background: #fff;
+        border-radius: 3px;
+        margin: 10px auto;
+      }
+
+      .film-frame {
+        width: 100px;
+        height: 75px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        margin: 0 auto;
+        border-radius: 2px;
+      }
+
+      .hero-content {
+        position: relative;
+        z-index: 2;
+        max-width: 680px;
+      }
+
+      .hero-eyebrow {
+        display: inline-block;
+        font-family: 'Sora', sans-serif;
+        font-style: italic;
+        font-size: 1rem;
+        color: var(--text-dim);
+        margin-bottom: 20px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .hero h1 {
+        font-size: 4rem;
+        font-weight: 700;
+        line-height: 1.1;
+        margin-bottom: 24px;
+      }
+
+      .hero h1 em {
+        font-style: italic;
+        color: var(--text-dim);
+      }
+
+      .hero-sub {
+        font-size: 1.1rem;
+        color: var(--text-dim);
+        max-width: 520px;
+        margin-bottom: 36px;
+        line-height: 1.7;
+      }
+
+      .hero-cta {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+
+      .hero-stats {
+        display: flex;
+        gap: 32px;
+        margin-top: 56px;
+        padding-top: 32px;
+        border-top: 1px solid var(--border);
+      }
+
+      .hero-stat {
+        text-align: center;
+      }
+      .hero-stat .num {
+        font-family: "Sora", sans-serif;
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--text);
+        display: block;
+      }
+      .hero-stat .lbl {
+        font-family: "Sora", sans-serif;
+        font-style: italic;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+
+      /* Category grid */
+      .cat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 16px;
+      }
+
+      .cat-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 20px;
+        cursor: pointer;
+        transition: var(--trans);
+        text-decoration: none;
+        color: var(--text);
+        display: block;
+      }
+
+      .cat-card:hover {
+        border-color: var(--text-muted);
+        color: var(--text);
+      }
+
+      .cat-icon {
+        font-size: 2rem;
+        margin-bottom: 10px;
+      }
+      .cat-title {
+        font-family: "Sora", sans-serif;
+        font-size: 1.15rem;
+        font-weight: 700;
+      }
+      .cat-desc {
+        font-size: 0.8rem;
+        color: var(--text-dim);
+        margin-top: 4px;
+      }
+      .cat-count {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-top: 10px;
+      }
+
+      /* Features section */
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 20px;
+      }
+
+      .feature-card {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+      }
+
+      .feature-icon {
+        font-size: 1.8rem;
+        margin-bottom: 12px;
+      }
+      .feature-title {
+        font-family: "Sora", sans-serif;
+        font-size: 1rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+      .feature-desc {
+        font-size: 0.85rem;
+        color: var(--text-dim);
+        line-height: 1.6;
+      }
+
+      /* Recent activity */
+      .activity-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .activity-item {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 14px 18px;
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+      }
+
+      .activity-icon {
+        font-size: 1.3rem;
+      }
+      .activity-info {
+        flex: 1;
+      }
+      .activity-title {
+        font-size: 0.9rem;
+        font-weight: 500;
+      }
+      .activity-meta {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        margin-top: 2px;
+      }
+      .activity-score {
+        font-family: "Sora", sans-serif;
+        font-size: 1.1rem;
+        color: var(--gold);
+        font-weight: 700;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: var(--text-muted);
+        border: 1px dashed var(--border);
+        border-radius: var(--radius-lg);
+      }
+
+      .empty-state .icon {
+        font-size: 2.5rem;
+        margin-bottom: 12px;
+      }
+
+      /* Sections */
+      section {
+        padding: 72px 0;
+      }
+      section:nth-child(even) {
+        background: var(--bg2);
+      }
+
+      .section-tag {
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 8px;
+      }
+
+      .section-title {
+        font-size: clamp(1.6rem, 3vw, 2.4rem);
+        margin-bottom: 8px;
+      }
+
+      .section-sub {
+        font-size: 0.95rem;
+        color: var(--text-dim);
+        margin-bottom: 40px;
+        max-width: 520px;
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div class="nav-inner">
+        <a href="./index.html" class="nav-brand active">
+          <span class="nav-brand-mark">CQ</span>
+          <span class="nav-brand-label"><span class="nav-brand-name">CINE</span><span class="nav-brand-accent">quiz</span></span>
+        </a>
+        <div class="nav-menu">
+          <a href="./index.html" class="active">Home</a>
+          <a href="./categories.html">Categories</a>
+          <a href="./quiz.html">Quiz</a>
+          <a href="./trivia.html">Trivia</a>
+          <a href="./leaderboard.html">Leaderboard</a>
+          <a href="./about.html">About</a>
+          <a href="./profile.html">Profile</a>
+        </div>
+      </div>
+    </nav>
+
+    <main>
+      <!-- HERO -->
+      <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="film-strip" id="filmStrip"></div>
+        <div class="container">
+          <div class="hero-content animate-fade-up">
+            <div class="hero-eyebrow">🎬 The Ultimate Movie Quiz</div>
+            <h1>Test Your<br /><em>Cinematic</em><br />Knowledge</h1>
+            <p class="hero-sub">
+              80+ handcrafted questions across 8 categories — from Golden Age
+              classics to modern masterpieces. How well do you really know
+              cinema?
+            </p>
+            <div class="hero-cta">
+              <a href="quiz.html" class="btn btn-primary btn-lg"
+                >🎲 Quick Quiz</a
+              >
+              <a href="categories.html" class="btn btn-outline btn-lg"
+                >Browse Categories</a
+              >
+            </div>
+            <div class="hero-stats" id="heroStats"></div>
+          </div>
+        </div>
+      </section>
+
+
+      <section>
+        <div class="container">
+          <div class="section-tag">CATEGORIES</div>
+          <h2 class="section-title">Choose Your Genre</h2>
+          <p class="section-sub">
+            8 categories, 80+ questions ranging from easy crowd-pleasers to
+            hard-core cinephile challenges.
+          </p>
+          <div class="cat-grid" id="catGrid"></div>
+          <div class="mt-24 text-center">
+            <a href="categories.html" class="btn btn-outline"
+              >View All Categories →</a
+            >
+          </div>
+        </div>
+      </section>
+
+     
+      <section>
+        <div class="container">
+          <div class="section-tag">FEATURES</div>
+          <h2 class="section-title">More Than Just Trivia</h2>
+          <p class="section-sub">
+            A full quiz platform built for movie lovers — track your progress,
+            earn achievements, and compete on the leaderboard.
+          </p>
+          <div class="features-grid">
+            <div class="feature-card">
+              <div class="feature-icon">⏱️</div>
+              <div class="feature-title">Timed Questions</div>
+              <div class="feature-desc">
+                Answer quickly for bonus points. The faster you answer, the
+                higher your score multiplier.
+              </div>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon">🔥</div>
+              <div class="feature-title">Streak Bonuses</div>
+              <div class="feature-desc">
+                Chain correct answers together for a streak multiplier. Keep the
+                momentum going!
+              </div>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon">🏆</div>
+              <div class="feature-title">Leaderboard</div>
+              <div class="feature-desc">
+                See how you rank against your local high scores across all
+                categories.
+              </div>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon">🎖️</div>
+              <div class="feature-title">Achievements</div>
+              <div class="feature-desc">
+                Unlock 9 unique achievements as you play. Can you earn them all?
+              </div>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon">📊</div>
+              <div class="feature-title">Detailed Stats</div>
+              <div class="feature-desc">
+                Track your accuracy, best scores, and improvement over time for
+                every category.
+              </div>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon">💡</div>
+              <div class="feature-title">Fun Trivia Facts</div>
+              <div class="feature-desc">
+                Every answer comes with a fascinating behind-the-scenes fact
+                about the film.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RECENT ACTIVITY -->
+      <section>
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <div class="section-tag">YOUR HISTORY</div>
+              <h2 class="section-title" style="margin-bottom: 0">
+                Recent Quizzes
+              </h2>
+            </div>
+            <a href="profile.html" class="btn btn-ghost btn-sm">View All →</a>
+          </div>
+          <div class="activity-list" id="activityList"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="site-footer">
+        <div class="site-footer-links">
+          <a href="./index.html">Home</a>
+          <a href="./categories.html">Categories</a>
+          <a href="./quiz.html">Quiz</a>
+          <a href="./trivia.html">Trivia</a>
+          <a href="./leaderboard.html">Leaderboard</a>
+          <a href="./about.html">About</a>
+          <a href="./profile.html">Profile</a>
+        </div>
+        <p class="site-footer-text">CINEquiz • Built for movie lovers</p>
+      </div>
+    </footer>
+
+    <script src="js/questions.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/home.js"></script>
+  </body>
+</html>

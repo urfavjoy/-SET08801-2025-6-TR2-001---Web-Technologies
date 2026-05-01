@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trivia — CINEquiz</title>
+    <link rel="stylesheet" href="css/style.css">
+  <style>
+    .page-hero { padding: 60px 0 40px; border-bottom: 1px solid var(--border); }
+    .eyebrow   { font-family: 'Sora', sans-serif; font-style: italic; font-size: 0.95rem; color: var(--text-dim); margin-bottom: 12px; }
+
+    .trivia-controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin: 32px 0 24px;
+    }
+
+    .search-wrap {
+      flex: 1;
+      min-width: 200px;
+      position: relative;
+    }
+
+    .search-wrap input {
+      padding-left: 36px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      pointer-events: none;
+    }
+
+    .trivia-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
+    }
+
+    .trivia-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      transition: var(--trans);
+      cursor: default;
+    }
+
+    .trivia-card:hover {
+      border-color: var(--text-muted);
+    }
+
+    .tc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .tc-cat {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+
+    .tc-question {
+      font-family: 'Sora', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.45;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .tc-answer {
+      font-family: 'Sora', sans-serif;
+      font-style: italic;
+      font-size: 1rem;
+      color: var(--text);
+      font-weight: 600;
+      padding: 6px 0 6px 14px;
+      border-left: 2px solid var(--text-dim);
+      margin-bottom: 12px;
+    }
+
+    .tc-trivia {
+      font-size: 0.82rem;
+      color: var(--text-dim);
+      line-height: 1.6;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .tc-trivia::before { content: '💡 '; }
+
+    .results-count {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 60px;
+      color: var(--text-muted);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+      grid-column: 1 / -1;
+    }
+
+    /* Random fact banner */
+    .fact-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--text-dim);
+      border-radius: 0;
+      padding: 28px 32px;
+      margin-bottom: 32px;
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    .fact-banner .icon { font-family: 'Sora', sans-serif; font-style: italic; font-size: 1.5rem; color: var(--text-dim); flex-shrink: 0; }
+    .fact-banner h3   { font-family: 'Sora', sans-serif; font-size: 1.3rem; color: var(--text); margin-bottom: 8px; }
+    .fact-banner p    { font-size: 0.95rem; color: var(--text-dim); line-height: 1.7; }
+
+    .refresh-btn {
+      margin-top: 12px;
+      background: none;
+      border: none;
+      border-bottom: 1px solid var(--text-muted);
+      color: var(--text-dim);
+      padding: 2px 0;
+      font-family: 'Sora', sans-serif;
+      font-style: italic;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: var(--trans);
+    }
+
+    .refresh-btn:hover { color: var(--text); border-bottom-color: var(--text); }
+  </style>
+</head>
+<body>
+  
+    <nav>
+      <div class="nav-inner">
+        <a href="./index.html" class="nav-brand">
+          <span class="nav-brand-mark">CQ</span>
+          <span class="nav-brand-label"><span class="nav-brand-name">CINE</span><span class="nav-brand-accent">quiz</span></span>
+        </a>
+        <div class="nav-menu">
+          <a href="./index.html">Home</a>
+          <a href="./categories.html">Categories</a>
+          <a href="./quiz.html">Quiz</a>
+          <a href="./trivia.html" class="active">Trivia</a>
+          <a href="./leaderboard.html">Leaderboard</a>
+          <a href="./about.html">About</a>
+          <a href="./profile.html">Profile</a>
+        </div>
+      </div>
+    </nav>
+
+  <main>
+    <div class="page-hero">
+      <div class="container">
+        <div class="eyebrow">Knowledge Base</div>
+        <h1 style="font-size:2.5rem">Movie Trivia</h1>
+        <p class="text-dim mt-8">Browse all questions and their fascinating behind-the-scenes facts.</p>
+      </div>
+    </div>
+
+    <div class="container" style="padding-bottom:72px">
+
+      <!-- Random fact banner -->
+      <div class="fact-banner mt-32" id="factBanner">
+        <div class="icon">🎬</div>
+        <div>
+          <h3>Did You Know?</h3>
+          <p id="randomFact"></p>
+          <button class="refresh-btn" id="newFactBtn">Another fact →</button>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="trivia-controls">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input class="form-input" id="searchInput" placeholder="Search questions or trivia facts..." type="search">
+        </div>
+        <select class="form-select" id="catFilter" style="width:auto">
+          <option value="">All Categories</option>
+        </select>
+        <select class="form-select" id="diffFilter" style="width:auto">
+          <option value="">All Difficulties</option>
+          <option value="1">★☆☆ Easy</option>
+          <option value="2">★★☆ Medium</option>
+          <option value="3">★★★ Hard</option>
+        </select>
+      </div>
+
+      <div class="results-count" id="resultsCount"></div>
+      <div class="trivia-grid" id="triviaGrid"></div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="site-footer">
+      <div class="site-footer-links">
+        <a href="./index.html">Home</a>
+        <a href="./categories.html">Categories</a>
+        <a href="./quiz.html">Quiz</a>
+        <a href="./trivia.html">Trivia</a>
+        <a href="./leaderboard.html">Leaderboard</a>
+        <a href="./about.html">About</a>
+        <a href="./profile.html">Profile</a>
+      </div>
+      <p class="site-footer-text">CINEquiz • Built for movie lovers</p>
+    </div>
+  </footer>
+
+  <script src="js/questions.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/trivia.js"></script>
+</body>
+</html>

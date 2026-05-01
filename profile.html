@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Profile — CINEquiz</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+      .page-hero {
+        padding: 60px 0 40px;
+        border-bottom: 1px solid var(--border);
+      }
+      .eyebrow {
+        font-family: 'Sora', sans-serif;
+        font-style: italic;
+        font-size: 0.95rem;
+        color: var(--text-dim);
+        margin-bottom: 12px;
+      }
+
+      .profile-layout {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 28px;
+        margin-top: 40px;
+        align-items: start;
+      }
+
+      @media (max-width: 860px) {
+        .profile-layout {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Profile card */
+      .profile-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 28px;
+        text-align: center;
+      }
+
+      .avatar {
+        width: 72px;
+        height: 72px;
+        border-radius: 0;
+        background: var(--text);
+        color: var(--bg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Sora', sans-serif;
+        font-size: 2.2rem;
+        font-weight: 700;
+        margin: 0 auto 14px;
+      }
+
+      .profile-name {
+        font-family: "Sora", sans-serif;
+        font-size: 1.4rem;
+        font-weight: 700;
+      }
+
+      .profile-level {
+        display: inline-block;
+        margin-top: 8px;
+        padding: 2px 0;
+        font-family: 'Sora', sans-serif;
+        font-style: italic;
+        font-size: 0.95rem;
+        color: var(--text-dim);
+      }
+
+      .profile-stats {
+        margin-top: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .ps-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.85rem;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .ps-row:last-child {
+        border-bottom: none;
+      }
+      .ps-label {
+        color: var(--text-dim);
+      }
+      .ps-value {
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .edit-name-form {
+        margin-top: 20px;
+      }
+
+      /* Achievements */
+      .achievements-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 14px;
+      }
+
+      .ach-card {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 16px;
+        transition: var(--trans);
+      }
+
+      .ach-card.unlocked {
+        border-color: var(--text-dim);
+        background: var(--surface);
+      }
+
+      .ach-card.locked {
+        opacity: 0.4;
+        filter: grayscale(1);
+      }
+
+      .ach-icon {
+        font-size: 1.8rem;
+        margin-bottom: 8px;
+      }
+      .ach-title {
+        font-family: "Sora", sans-serif;
+        font-size: 0.95rem;
+        font-weight: 700;
+      }
+      .ach-desc {
+        font-size: 0.77rem;
+        color: var(--text-dim);
+        margin-top: 4px;
+      }
+
+      /* Category progress */
+      .cat-progress-list {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .cp-row {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 16px 20px;
+      }
+
+      .cp-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+
+      .cp-name {
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+      .cp-meta {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+      .cp-best {
+        font-family: "Sora", sans-serif;
+        color: var(--text);
+        font-size: 1.1rem;
+        font-weight: 700;
+      }
+
+      /* History */
+      .history-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .history-item {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 12px 16px;
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+      }
+
+      .h-icon {
+        font-size: 1.2rem;
+      }
+      .h-info {
+        flex: 1;
+      }
+      .h-title {
+        font-size: 0.88rem;
+        font-weight: 500;
+      }
+      .h-meta {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-top: 2px;
+      }
+      .h-grade {
+        font-family: "Sora", sans-serif;
+        font-size: 1.1rem;
+        font-weight: 700;
+      }
+      .h-score {
+        color: var(--text);
+        font-family: "Sora", sans-serif;
+        font-weight: 700;
+      }
+
+      .danger-zone {
+        border-top: 1px solid var(--border);
+        padding: 20px 0 0;
+        margin-top: 20px;
+      }
+
+      .tabs {
+        display: flex;
+        gap: 4px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 24px;
+      }
+
+      .tab-btn {
+        padding: 10px 18px;
+        font-size: 0.95rem;
+        font-weight: 500;
+        border: none;
+        background: none;
+        color: var(--text-muted);
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        transition: var(--trans);
+        font-family: 'Sora', sans-serif;
+        font-style: italic;
+      }
+
+      .tab-btn.active {
+        color: var(--text);
+        border-bottom-color: var(--text);
+        font-style: normal;
+      }
+
+      .tab-panel {
+        display: none;
+      }
+      .tab-panel.active {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div class="nav-inner">
+        <a href="./index.html" class="nav-brand">
+          <span class="nav-brand-mark">CQ</span>
+          <span class="nav-brand-label"><span class="nav-brand-name">CINE</span><span class="nav-brand-accent">quiz</span></span>
+        </a>
+        <div class="nav-menu">
+          <a href="./index.html">Home</a>
+          <a href="./categories.html">Categories</a>
+          <a href="./quiz.html">Quiz</a>
+          <a href="./trivia.html">Trivia</a>
+          <a href="./leaderboard.html">Leaderboard</a>
+          <a href="./about.html">About</a>
+          <a href="./profile.html" class="active">Profile</a>
+        </div>
+      </div>
+    </nav>
+
+    <main>
+      <div class="page-hero">
+        <div class="container">
+          <div class="eyebrow">Your Account</div>
+          <h1 style="font-size: 2.5rem">Profile</h1>
+        </div>
+      </div>
+
+      <div class="container" style="padding-bottom: 72px">
+        <div class="profile-layout">
+          <!-- Sidebar -->
+          <div>
+            <div class="profile-card" id="profileCard"></div>
+            <div class="danger-zone mt-16">
+              <p class="text-sm text-dim mb-8">
+                Danger zone — this cannot be undone.
+              </p>
+              <button class="btn btn-danger w-full btn-sm" id="resetBtn">
+                🗑 Reset All Data
+              </button>
+            </div>
+          </div>
+
+          <!-- Main content -->
+          <div>
+            <div class="tabs">
+              <button class="tab-btn active" data-tab="overview">
+                Overview
+              </button>
+              <button class="tab-btn" data-tab="achievements">
+                Achievements
+              </button>
+              <button class="tab-btn" data-tab="history">History</button>
+            </div>
+
+            <div class="tab-panel active" id="tab-overview">
+              <h3 class="font-serif mb-16">Category Progress</h3>
+              <div class="cat-progress-list" id="catProgress"></div>
+              <div
+                class="mt-24 text-center"
+                id="noProgress"
+                style="display: none"
+              >
+                <p class="text-muted">
+                  Play quizzes to see your category progress here!
+                </p>
+                <a href="quiz.html" class="btn btn-primary mt-16"
+                  >Start Playing</a
+                >
+              </div>
+            </div>
+
+            <div class="tab-panel" id="tab-achievements">
+              <h3 class="font-serif mb-16">
+                Achievements <span class="text-muted" id="achCount"></span>
+              </h3>
+              <div class="achievements-grid" id="achievementsGrid"></div>
+            </div>
+
+            <div class="tab-panel" id="tab-history">
+              <div class="section-header">
+                <h3 class="font-serif">Quiz History</h3>
+                <span class="text-muted text-sm" id="historyCount"></span>
+              </div>
+              <div class="history-list" id="historyList"></div>
+              <div
+                id="noHistory"
+                style="display: none; text-align: center; padding: 40px"
+              >
+                <p class="text-muted">No quizzes yet!</p>
+                <a href="quiz.html" class="btn btn-primary mt-16"
+                  >Take Your First Quiz</a
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="site-footer">
+        <div class="site-footer-links">
+          <a href="./index.html">Home</a>
+          <a href="./categories.html">Categories</a>
+          <a href="./quiz.html">Quiz</a>
+          <a href="./trivia.html">Trivia</a>
+          <a href="./leaderboard.html">Leaderboard</a>
+          <a href="./about.html">About</a>
+          <a href="./profile.html">Profile</a>
+        </div>
+        <p class="site-footer-text">CINEquiz • Built for movie lovers</p>
+      </div>
+    </footer>
+
+    <script src="js/questions.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/profile.js"></script>
+  </body>
+</html>

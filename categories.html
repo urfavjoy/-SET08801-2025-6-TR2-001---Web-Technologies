@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Categories — CINEquiz</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .page-hero {
+      padding: 60px 0 40px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      font-family: 'Sora', sans-serif;
+      font-style: italic;
+      font-size: 0.95rem;
+      color: var(--text-dim);
+      margin-bottom: 12px;
+    }
+
+    .cat-big-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+      margin-top: 40px;
+    }
+
+    .cat-big-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: var(--trans);
+      cursor: pointer;
+    }
+
+    .cat-big-card:hover {
+      border-color: var(--text-muted);
+    }
+
+    .cat-header {
+      padding: 28px 24px 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .cat-big-icon {
+      font-size: 2.4rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .cat-big-title {
+      font-family: 'Sora', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .cat-big-desc {
+      font-size: 0.83rem;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    .cat-body {
+      padding: 0 24px 20px;
+    }
+
+    .difficulty-breakdown {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .diff-pill {
+      flex: 1;
+      padding: 6px;
+      border-radius: 6px;
+      text-align: center;
+      font-size: 0.75rem;
+    }
+
+    .diff-pill .num { font-weight: 700; font-size: 1rem; display: block; }
+
+    .diff-easy   { border: 1px solid var(--border); color: var(--text-dim); }
+    .diff-medium { border: 1px solid var(--border); color: var(--text-dim); }
+    .diff-hard   { border: 1px solid var(--border); color: var(--text-dim); }
+
+    .cat-stats-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .cat-actions { display: flex; gap: 10px; }
+
+    .your-best {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+    }
+
+    .your-best .label { color: var(--text-muted); font-style: italic; }
+    .your-best .value { color: var(--text); font-family: 'Sora', sans-serif; font-weight: 700; }
+
+    /* Mixed mode card */
+    .mixed-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      margin-bottom: 32px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .mixed-info { flex: 1; }
+    .mixed-info h3 { font-family: 'Sora', sans-serif; font-size: 1.5rem; color: var(--text); margin-bottom: 8px; }
+    .mixed-info p  { color: var(--text-dim); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  
+    <nav>
+      <div class="nav-inner">
+        <a href="./index.html" class="nav-brand">
+          <span class="nav-brand-mark">CQ</span>
+          <span class="nav-brand-label"><span class="nav-brand-name">CINE</span><span class="nav-brand-accent">quiz</span></span>
+        </a>
+        <div class="nav-menu">
+          <a href="./index.html">Home</a>
+          <a href="./categories.html" class="active">Categories</a>
+          <a href="./quiz.html">Quiz</a>
+          <a href="./trivia.html">Trivia</a>
+          <a href="./leaderboard.html">Leaderboard</a>
+          <a href="./about.html">About</a>
+          <a href="./profile.html">Profile</a>
+        </div>
+      </div>
+    </nav>
+
+  <main>
+
+    <div class="page-hero">
+      <div class="container">
+        <div class="eyebrow">Explore</div>
+        <h1 style="font-size:2.5rem">Quiz Categories</h1>
+        <p class="text-dim mt-8">Pick a genre, set your difficulty, and test your knowledge.</p>
+      </div>
+    </div>
+
+    <div class="container" style="padding-top:40px; padding-bottom:72px">
+
+      <!-- Mixed Mode -->
+      <div class="mixed-card animate-fade-up">
+        <div style="font-size:3rem">🎲</div>
+        <div class="mixed-info">
+          <h3>Mixed Mode</h3>
+          <p>Questions from all 8 categories, randomly shuffled. The ultimate test of your cinema knowledge.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a href="quiz.html?category=mixed&difficulty=all" class="btn btn-primary">Play Mixed →</a>
+          <a href="quiz.html?category=mixed&difficulty=3" class="btn btn-outline">Hard Mode</a>
+        </div>
+      </div>
+
+      <!-- Category Grid -->
+      <div class="cat-big-grid" id="catGrid"></div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="site-footer">
+      <div class="site-footer-links">
+        <a href="./index.html">Home</a>
+        <a href="./categories.html">Categories</a>
+        <a href="./quiz.html">Quiz</a>
+        <a href="./trivia.html">Trivia</a>
+        <a href="./leaderboard.html">Leaderboard</a>
+        <a href="./about.html">About</a>
+        <a href="./profile.html">Profile</a>
+      </div>
+      <p class="site-footer-text">CINEquiz • Built for movie lovers</p>
+    </div>
+  </footer>
+
+  <script src="js/questions.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/categories.js"></script>
+</body>
+</html>

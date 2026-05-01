@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leaderboard — CINEquiz</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .page-hero { padding: 60px 0 40px; border-bottom: 1px solid var(--border); }
+    .eyebrow { font-family: 'Sora', sans-serif; font-style: italic; font-size: 0.95rem; color: var(--text-dim); margin-bottom: 12px; }
+
+    .lb-layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 28px;
+      margin-top: 40px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) { .lb-layout { grid-template-columns: 1fr; } }
+
+    /* Podium */
+    .podium {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 32px;
+      min-height: 180px;
+    }
+
+    .podium-spot {
+      flex: 1;
+      max-width: 160px;
+      text-align: center;
+    }
+
+    .podium-name {
+      font-family: 'Sora', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .podium-score { font-family: 'Sora', sans-serif; font-size: 1rem; color: var(--text); font-weight: 700; }
+
+    .podium-block {
+      border-radius: 8px 8px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+    }
+
+    .podium-1st .podium-block { height: 120px; background: var(--text); color: var(--bg); }
+    .podium-2nd .podium-block { height: 90px;  background: var(--text-dim); color: var(--bg); }
+    .podium-3rd .podium-block { height: 70px;  background: var(--text-muted); color: var(--bg); }
+
+    /* Leaderboard table */
+    .lb-table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .lb-filters {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lb-filter-btn {
+      padding: 6px 14px;
+      border-radius: 0;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-dim);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: var(--trans);
+    }
+
+    .lb-filter-btn.active {
+      border-color: var(--text);
+      color: var(--text);
+    }
+
+    .lb-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      transition: var(--trans);
+    }
+
+    .lb-row:last-child { border-bottom: none; }
+    .lb-row:hover { background: var(--bg3); }
+
+    .lb-row.top-3 { background: var(--bg2); }
+    .lb-row.me    { border-left: 2px solid var(--text); padding-left: 18px; }
+
+    .lb-rank {
+      font-family: 'Sora', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      min-width: 32px;
+      text-align: center;
+    }
+
+    .rank-1 { color: var(--text); }
+    .rank-2 { color: var(--text-dim); }
+    .rank-3 { color: var(--text-muted); }
+
+    .lb-name  { flex: 1; font-weight: 500; font-size: 0.9rem; }
+    .lb-cat   { font-size: 0.78rem; color: var(--text-muted); font-style: italic; }
+    .lb-score { font-family: 'Sora', sans-serif; font-size: 1.2rem; color: var(--text); font-weight: 700; }
+    .lb-date  { font-size: 0.75rem; color: var(--text-muted); min-width: 60px; text-align: right; }
+
+    .empty-lb {
+      padding: 48px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+
+    .sidebar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .sidebar-title {
+      font-family: 'Sora', sans-serif;
+      font-size: 1.1rem;
+      margin-bottom: 16px;
+    }
+
+    .your-stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .ys-stat {
+      border-top: 1px solid var(--border);
+      padding: 12px 0 0;
+    }
+    .ys-stat .v { font-family: 'Sora', sans-serif; font-size: 1.6rem; color: var(--text); font-weight: 700; }
+    .ys-stat .l { font-family: 'Sora', sans-serif; font-style: italic; font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
+
+    .best-by-cat { display: flex; flex-direction: column; gap: 10px; }
+    .bbc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .bbc-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .bbc-row .name { color: var(--text-dim); font-style: italic; }
+    .bbc-row .score { color: var(--text); font-family: 'Sora', sans-serif; font-weight: 700; }
+  </style>
+</head>
+<body>
+  
+    <nav>
+      <div class="nav-inner">
+        <a href="./index.html" class="nav-brand">
+          <span class="nav-brand-mark">CQ</span>
+          <span class="nav-brand-label"><span class="nav-brand-name">CINE</span><span class="nav-brand-accent">quiz</span></span>
+        </a>
+        <div class="nav-menu">
+          <a href="./index.html">Home</a>
+          <a href="./categories.html">Categories</a>
+          <a href="./quiz.html">Quiz</a>
+          <a href="./trivia.html">Trivia</a>
+          <a href="./leaderboard.html" class="active">Leaderboard</a>
+          <a href="./about.html">About</a>
+          <a href="./profile.html">Profile</a>
+        </div>
+      </div>
+    </nav>
+
+  <main>
+    <div class="page-hero">
+      <div class="container">
+        <div class="eyebrow">Rankings</div>
+        <h1 style="font-size:2.5rem">Leaderboard</h1>
+        <p class="text-dim mt-8">Top scores from all sessions. Play more to climb the ranks.</p>
+      </div>
+    </div>
+
+    <div class="container" style="padding-bottom:72px">
+      <div class="lb-layout">
+
+   
+        <div>
+          
+          <div class="podium" id="podium"></div>
+
+          <!-- Filter + Table -->
+          <div class="lb-table-wrap">
+            <div class="lb-filters">
+              <button class="lb-filter-btn active" data-filter="all">All Categories</button>
+              <button class="lb-filter-btn" data-filter="top10">Top 10</button>
+              <div id="catFilters"></div>
+            </div>
+            <div id="lbTable"></div>
+          </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div>
+          <div class="sidebar-card">
+            <div class="sidebar-title">📊 Your Stats</div>
+            <div class="your-stats-grid" id="yourStats"></div>
+          </div>
+
+          <div class="sidebar-card">
+            <div class="sidebar-title">🏅 Best by Category</div>
+            <div class="best-by-cat" id="bestByCat"></div>
+          </div>
+
+          <div class="sidebar-card" style="text-align:center">
+            <div style="font-size:2rem;margin-bottom:10px">🎬</div>
+            <p class="text-dim text-sm">Keep playing to improve your ranking!</p>
+            <a href="quiz.html" class="btn btn-primary mt-16 w-full">Play Now</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="site-footer">
+      <div class="site-footer-links">
+        <a href="./index.html">Home</a>
+        <a href="./categories.html">Categories</a>
+        <a href="./quiz.html">Quiz</a>
+        <a href="./trivia.html">Trivia</a>
+        <a href="./leaderboard.html">Leaderboard</a>
+        <a href="./about.html">About</a>
+        <a href="./profile.html">Profile</a>
+      </div>
+      <p class="site-footer-text">CINEquiz • Built for movie lovers</p>
+    </div>
+  </footer>
+
+  <script src="js/questions.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/leaderboard.js"></script>
+</body>
+</html>
